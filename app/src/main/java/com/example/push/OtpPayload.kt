@@ -1,6 +1,6 @@
 package com.example.push
 
 data class OtpPayload(
-    val otp: Int,
+    val smsMessage: String,
     val dateTime: String
 )

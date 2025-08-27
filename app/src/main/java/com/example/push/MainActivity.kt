@@ -2,6 +2,7 @@ package com.example.push
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -28,6 +29,8 @@ import com.example.push.ui.theme.PushTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 class MainActivity : ComponentActivity() {
     private lateinit var smsReceiverViewModel: SmsReceiverViewModel
@@ -47,6 +50,7 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
     private fun requestSmsPermission() {
         val permissions = arrayOf(
             android.Manifest.permission.RECEIVE_SMS,
@@ -92,6 +96,7 @@ fun SmsForwarderApp(
             onClick = {
                 baseUrlManager.saveBaseUrl(baseUrl)
                 baseUrlManager.saveSender(sender)
+                Log.d("SmsForwarderApp", "Base URL: $baseUrl , Sender: $sender")
                 status = "💾 Sozlamalar saqlandi!"
             },
             modifier = Modifier.fillMaxWidth()
@@ -108,9 +113,17 @@ fun SmsForwarderApp(
                     )
 
                     status = try {
+                        var testSmsMessage = "Salom bu OTP code kod: 123456 bilan kiring androiddan"
+                        val formatter = DateTimeFormatter.ofPattern("yyyy-MM.dd HH:mm:ss")
+                        var dateTime = LocalDateTime.now().format(formatter)
+                        Log.d(
+                            "SEND_TEST_SMS_MESSAGE",
+                            "TestMsg: ${testSmsMessage}, " +
+                                    "DateTime: ${dateTime}"
+                        )
                         val testOtp = OtpPayload(
-                            otp = 199603,
-                            dateTime = "2025-07-15 15:15:00"
+                            smsMessage = testSmsMessage,
+                            dateTime = "${dateTime}"
                         )
                         val response = apiService.sendOtp(testOtp)
                         if (response.isSuccessful) {

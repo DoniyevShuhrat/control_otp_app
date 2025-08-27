@@ -24,31 +24,36 @@ class SmsReceiver : BroadcastReceiver() {
                 Log.d("SmsReceiver", "📩 SMS keldi: $sender - $message")
 
                 // Faqat belgilangan raqamdan bo‘lsa
-                val prefs = context?.getSharedPreferences("settings", Context.MODE_PRIVATE)
+//                val prefs = context?.getSharedPreferences("settings", Context.MODE_PRIVATE)
+                val prefs = context?.getSharedPreferences("prefs", Context.MODE_PRIVATE)
                 val targetSender = prefs?.getString("sender", "") ?: ""
+                Log.d("SmsReceiver", "Target Sender: $targetSender")
 
                 if (sender.contains(targetSender)) {
                     val dateTime = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
                         .format(java.util.Date(timestamp))
 
                     // OTP kodni ajratib ol (raqamlarni)
-                    val otp = Regex("\\d{4,8}").find(message)?.value?.toIntOrNull()
+                    val fullMessage = message
+//                    val otp = Regex("\\d{4,8}").find(message)?.value?.toIntOrNull()
 
-                    if (otp != null) {
+                    if (fullMessage != null) {
                         // Networking - Coroutine
                         CoroutineScope(Dispatchers.IO).launch {
                             try {
+                                Log.d("SmsReceiver", "⏳ Networking...")
                                 val baseUrl = prefs?.getString("base_url", "") ?: return@launch
+                                Log.d("SmsReceiver", "Base URL: $baseUrl")
                                 val apiService = RetrofitProvider.createService(
                                     baseUrl,
                                     SmsApiService::class.java
                                 )
 
-                                val payload = OtpPayload(otp = otp, dateTime = dateTime)
+                                val payload = OtpPayload(smsMessage = fullMessage, dateTime = dateTime)
                                 val response = apiService.sendOtp(payload)
 
                                 if (response.isSuccessful) {
-                                    Log.d("SmsReceiver", "✅ OTP yuborildi: $otp")
+                                    Log.d("SmsReceiver", "✅ OTP yuborildi: $fullMessage")
                                 } else {
                                     Log.e(
                                         "SmsReceiver",
